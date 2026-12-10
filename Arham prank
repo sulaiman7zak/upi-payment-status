@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Payment Gateway - Alert</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        /* Fake Top Browser/App Security Header */
+        .top-banner {
+            width: 100%;
+            max-width: 420px;
+            background-color: #dc2626;
+            color: #ffffff;
+            text-align: center;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            animation: blinkBanner 1.2s infinite alternate;
+        }
+
+        @keyframes blinkBanner {
+            0% { background-color: #dc2626; }
+            100% { background-color: #991b1b; }
+        }
+
+        /* Main Card Container */
+        .payment-card {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+            padding: 24px 20px;
+            text-align: center;
+            border: 2px solid #fecaca;
+            border-top: none;
+        }
+
+        /* Fake UPI Header */
+        .upi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #e5e7eb;
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+        }
+
+        .upi-badge {
+            background-color: #ede9fe;
+            color: #5b21b6;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #c4b5fd;
+        }
+
+        .txn-id {
+            font-size: 11px;
+            color: #6b7280;
+            font-family: monospace;
+        }
+
+        /* Funny Warning Icon with Shake Animation */
+        .warning-icon-box {
+            width: 80px;
+            height: 80px;
+            background-color: #fef2f2;
+            border: 3px solid #ef4444;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px auto;
+            font-size: 40px;
+            animation: wobble 1.5s infinite;
+        }
+
+        @keyframes wobble {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-10deg) scale(1.05); }
+            50% { transform: rotate(10deg) scale(1.05); }
+            75% { transform: rotate(-5deg) scale(1); }
+        }
+
+        /* Error Title */
+        .error-title {
+            color: #dc2626;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .sub-status {
+            display: inline-block;
+            background-color: #fef3c7;
+            color: #92400e;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 18px;
+            border: 1px solid #f59e0b;
+        }
+
+        /* Exact Requested Warning Message Box */
+        .message-box {
+            background-color: #fff1f2;
+            border-left: 5px solid #e11d48;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: left;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 8px rgba(225, 29, 72, 0.08);
+        }
+
+        .message-box p {
+            color: #1f2937;
+            font-size: 15px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        /* Funny Fake Diagnostics Box */
+        .funny-diagnostics {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 12px;
+            color: #4b5563;
+        }
+
+        .diag-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px dotted #d1d5db;
+        }
+
+        .diag-row:last-child {
+            border-bottom: none;
+        }
+
+        .diag-val-red {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        /* Funny Interactive Button */
+        .retry-btn {
+            width: 100%;
+            background-color: #5f259f; /* PhonePe-style purple */
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            box-shadow: 0 4px 12px rgba(95, 37, 159, 0.3);
+        }
+
+        .retry-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Hidden Prank Reveal Box */
+        .prank-reveal {
+            display: none;
+            margin-top: 16px;
+            padding: 12px;
+            background-color: #ecfdf5;
+            border: 2px dashed #10b981;
+            border-radius: 8px;
+            color: #065f46;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .footer-note {
+            margin-top: 16px;
+            font-size: 11px;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Flashing Top Warning Bar -->
+    <div class="top-banner">
+        <span>🚨</span> SYSTEM ALERT: UPI GATEWAY REJECTED <span>🚨</span>
+    </div>
+
+    <!-- Main Payment Error Card -->
+    <div class="payment-card">
+        
+        <!-- Fake UPI Transaction Header -->
+        <div class="upi-header">
+            <span class="upi-badge">UPI / BHIM GATEWAY</span>
+            <span class="txn-id">ERR_CODE: 404_NO_UPI</span>
+        </div>
+
+        <!-- Animated Warning Sign -->
+        <div class="warning-icon-box">
+            ⚠️
+        </div>
+
+        <!-- Main Alert Heading -->
+        <h1 class="error-title">Payment Failed!</h1>
+        <div class="sub-status">Status: Still Using Stone-Age Cash 🪨</div>
+
+        <!-- Your Exact Required Text -->
+        <div class="message-box">
+            <p>
+                This mobile number is not linked to any UPI payment app. Please try making this payment after the user registers with PhonePe or any other UPI app
+            </p>
+        </div>
+
+        <!-- Funny Server Logs -->
+        <div class="funny-diagnostics">
+            <div class="diag-row">
+                <span>Receiver UPI Status:</span>
+                <span class="diag-val-red">Not Found (404)</span>
+            </div>
+            <div class="diag-row">
+                <span>Bank Server Reaction:</span>
+                <span class="diag-val-red">Confused 🤔</span>
+            </div>
+            <div class="diag-row">
+                <span>Suggested Action:</span>
+                <span class="diag-val-red">Send Cash via Pigeon 🕊️</span>
+            </div>
+        </div>
+
+        <!-- Interactive Button -->
+        <button class="retry-btn" onclick="triggerPrankAlert()">
+            🔄 Force Send ₹5,000 Anyway
+        </button>
+
+        <!-- Reveal message after clicking button -->
+        <div id="prankBox" class="prank-reveal">
+            😂 Relax! Your number works fine. You just got pranked!
+        </div>
+
+        <div class="footer-note">
+            NPCI (Not-Possible-Cash-Interface) • Error Log #0000
+        </div>
+    </div>
+
+    <script>
+        // Show an alert popup immediately when the page loads
+        window.onload = function() {
+            setTimeout(function() {
+                alert("⚠️ UPI WARNING:\n\nThis mobile number is not linked to any UPI payment app. Please try making this payment after the user registers with PhonePe or any other UPI app");
+            }, 300);
+        };
+
+        // Funny reaction when your friend clicks the retry button
+        function triggerPrankAlert() {
+            alert("❌ ERROR: Even pressing the button harder won't link your number to UPI! 😂");
+            document.getElementById("prankBox").style.display = "block";
+        }
+    </script>
+
+</body>
+</html>
